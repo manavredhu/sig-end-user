@@ -49,7 +49,11 @@ You’ll transform them later, only when needed for specific statistical tests o
 **Step 3: Multiple-Select Variables**
 For questions where respondents can select multiple answers:
  - ≤ 10 options:
-    - Convert each option into a dummy variable (0/1) using `IF(ISERR(SEARCH(I$1,$H2)),0,1)`.
+    - Convert each option into a dummy variable (0/1) by matching complete response categories rather than substrings. For comma-separated responses in Google Sheets, use:
+      `=IF($H2="",0,--(SUMPRODUCT(--(TRIM(SPLIT($H2,","))=I$1))>0))`
+    - This prevents overlapping category names from being counted incorrectly. For example, selecting "DevOps" or "DevRel" should not also count as selecting "Dev".
+    - The formula returns 0 for empty responses and trims spaces around each category. It assumes that commas separate responses and are not part of individual option names.
+    - The screenshot below illustrates the column layout.
 ![69D61F99-06A9-4EB5-B7B0-76EF895EC32D_1_105_c](https://github.com/user-attachments/assets/653bbb97-8d39-4c09-a880-4a8633cff97c)  
     
     - Each option becomes its own column (e.g., deployment_k8s, deployment_vm, etc.).
@@ -57,7 +61,7 @@ For questions where respondents can select multiple answers:
  - Greater than 10 options:
     - To keep your sheet manageable, create a separate sheet for that question.
     - Use the respondent_id to link it back when needed (e.g., through `VLOOKUP`)
-    - And this time, the only change in the formula is checking the matching case in the main data sheet, i.e., $O2 as shown in the screenshot, will be found in the data!$O2
+    - When the responses are stored on another sheet, update both response-cell references in the formula to point to that sheet (e.g., replace `$H2` with `data!$O2`). Use the appropriate option header from the current sheet.
 
 **Aggregation Tip:**
 
